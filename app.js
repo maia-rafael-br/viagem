@@ -105,8 +105,22 @@ ${T.fidel?` <h2>Programas de fidelidade</h2><div class="fid cab">${T.fidel[0].ma
  <h2>Contatos</h2>${T.contatos.map(([n,t,w])=>lin(n,t,lig(t,w))).join('')}
  <h2>Na neve</h2>${T.regras.map(([a,b])=>lin(a,b)).join('')}
  <h2>Em francês</h2>${T.frases.map(([a,b,c,u])=>`<div class="lin"><div><small>${X(a)}</small><b>${X(b)}</b>${c?`<span class="fala">${X(c)}</span>`:''}${u?`<small>${X(u)}</small>`:''}</div></div>`).join('')}
+ <h2>Levar minhas anotações</h2><p>Passa as anotações e as pendências marcadas para outro ícone deste app. No antigo, toque em Copiar. No novo, toque em Colar.</p><p class="dorme" id="qtas"></p><div class="acoes"><button class="bt" id="copiar">Copiar</button><button class="bt" id="colar">Colar</button></div><div id="caixa" hidden><textarea id="texto" aria-label="Texto das anotações"></textarea><div class="acoes"><button class="bt" id="juntar">Adicionar ao app</button></div></div>
  <h2>Uso sem internet</h2><p id="estado">Conferindo…</p><p class="dorme">Dados de ${X(T.versao)}. Mapas © colaboradores do OpenStreetMap.</p><button class="bt" id="trocar">Atualizar os dados</button></div>`;
- $('#trocar').onclick=()=>$('#arquivo').click();estado()}
+ $('#trocar').onclick=()=>$('#arquivo').click();estado();levar()}
+// ---- Levar anotações para outro ícone (cada ícone do iPhone guarda as suas) ----
+const MARCA='ANOTACOES-VIAGEM:';
+const minhas=()=>({n:Object.fromEntries(T.dias.map(d=>[d.d,loc.get('nota-'+d.d)]).filter(x=>x[1]?.trim())),f:[...feito()]});
+const soma=(n,f)=>`${n} ${n==1?'dia com anotação':'dias com anotação'} e ${f} ${f==1?'pendência marcada':'pendências marcadas'}`;
+function junta(t){let v;try{const i=t.indexOf(MARCA);if(i<0)throw 0;v=JSON.parse(t.slice(i+MARCA.length).trim());if(!v||typeof v.n!='object'||!v.n||!Array.isArray(v.f))throw 0}catch{return null}
+ let n=0;for(const d of T.dias){const x=v.n[d.d],k='nota-'+d.d;if(typeof x!='string'||!x.trim())continue;n++;const j=loc.get(k)||'';if(!j.includes(x))loc.set(k,!j.trim()||x.includes(j)?x:j+'\n'+x);if(!loc.get(k)?.includes(x))return null}
+ const h=v.f.filter(x=>typeof x=='string');loc.set('feito',JSON.stringify([...new Set([...feito(),...h])]));conta2();return soma(n,h.length)}
+function levar(){const q=()=>{const m=minhas();$('#qtas').textContent='Neste ícone: '+soma(Object.keys(m.n).length,m.f.length)+'.'},cx=(t,b)=>{$('#caixa').hidden=false;$('#juntar').hidden=!b;$('#texto').value=t;$('#texto').focus();$('#texto').select()};q();
+ const poe=t=>{const r=junta(t);if(r){$('#caixa').hidden=true;q();avisa('Pronto. Recebi '+r+'.')}return r};
+ $('#copiar').onclick=async()=>{const m=minhas();if(!Object.keys(m.n).length&&!m.f.length)return avisa('Não há anotações nem pendências marcadas neste ícone.');const t=MARCA+JSON.stringify(m);
+  try{await navigator.clipboard.writeText(t);avisa('Copiado. Agora abra o ícone novo e toque em Guia, Colar.')}catch{cx(t,false);avisa('Selecione o texto todo e copie.')}};
+ $('#colar').onclick=async()=>{let t='';try{t=await navigator.clipboard.readText()}catch{}if(!poe(t)){cx('',true);avisa('Cole aqui o texto copiado no ícone antigo.')}};
+ $('#juntar').onclick=()=>{if(!poe($('#texto').value))avisa('Este texto não veio do botão Copiar. Nada foi mudado.')}}
 // ---- Pendências ----
 const feito=()=>new Set(JSON.parse(loc.get('feito')||'[]')),abertas=()=>{const f=feito();return T.pend.filter(p=>!f.has(p[0]))};
 function conta2(){const b=$('[data-aba=pend] i');if(b){const n=T?abertas().length:0;b.textContent=n;b.hidden=!n}}
