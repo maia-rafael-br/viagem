@@ -1,5 +1,5 @@
 // Guarda o app inteiro no aparelho. Mude V a cada nova versão da casca.
-const V='viagem-6';
+const V='viagem-7';
 const F=['./','index.html','app.css','app.js','manifest.webmanifest','maplibre-gl.js','maplibre-gl.css','style.json','icone-180.png','icone-192.png','icone-512.png','light.json','light.png','light@2x.json','light@2x.png',
 ...['Regular','Medium','Italic'].flatMap(w=>['0-255','256-511','8192-8447'].map(r=>`fonts/Noto%20Sans%20${w}/${r}.pbf`))];
 addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>skipWaiting())));

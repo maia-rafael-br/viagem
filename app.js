@@ -21,7 +21,7 @@ async function importar(f,prog){
  t.blocos=L.length;await por('kv','t',t);try{await navigator.storage.persist()}catch{}
  return t}
 $('#arquivo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;fechaMapa();$('#abas').hidden=true;
- tela.innerHTML='<div class="corpo" style="padding-top:calc(40px + var(--top))"><h1>Guardando no celular</h1><p>Não feche o app.</p><div class="barra"><i></i></div></div>';
+ tela.innerHTML='<div class="corpo alto"><h1>Guardando no celular</h1><p>Não feche o app.</p><div class="barra"><i></i></div></div>';
  try{T=await importar(f,p=>$('.barra i').style.width=p*100+'%');if(mapa){mapa.remove();mapa=null}inicio();avisa('Pronto. Roteiro, ingressos e mapas estão no celular.')}
  catch(x){T=await ler('kv','t').catch(()=>null);inicio();avisa(x.message||'Não deu certo. Tente de novo.')}};
 // ---- Datas ----
@@ -37,13 +37,18 @@ neve:'<path d="M0 96 70 44l50 34 60-60 70 58 50-40 100 60z" fill="#fff" opacity=
 sol2:'<circle cx="300" cy="46" r="28" fill="#ffc531"/><path d="M0 86Q200 72 400 86v10H0z" fill="#fff" opacity=".3"/><path d="M96 96c4-24 2-40-4-54-14-6-24 0-30 10 2-14 14-22 28-18-6-10-18-10-26-6 8-12 24-10 32 2 6-12 20-14 30-6-10-2-20 2-24 10 14-4 26 4 28 18-6-10-16-16-28-12 4 16 6 34 2 56z" fill="#fff"/>'};
 const cena=l=>`<svg viewBox="0 0 400 96" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${CENA[l]||CENA.voo}</svg>`;
 const foto=o=>{const f=T.fotos?.[o.f];return f?`<img class="capa" src="${f.i}" style="object-position:${X(f.p||'50% 40%')}" alt="">`:''};
+// Avião visto por trás, rota tracejada e destino. A cena vem do arquivo de dados, sempre com o destino em 285,262
+const voo=r=>{const c=T.cenas[r.c];return`<div class="voo-cena"><picture><source media="(prefers-color-scheme:dark)" srcset="${c.n}"><img src="${c.d}" alt=""></picture><svg viewBox="0 0 390 620" aria-hidden="true"><defs>
+<linearGradient id="fu"><stop stop-color="var(--av2)"/><stop offset=".45" stop-color="var(--av1)"/><stop offset="1" stop-color="var(--av3)"/></linearGradient><linearGradient id="ra" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<path class="tr" d="M212 318Q240 284 279 265"/><circle class="halo" cx="285" cy="262" r="13"/><circle class="alvo" cx="285" cy="262" r="6"/><g transform="translate(300 247)"><rect class="et" width="54" height="30" rx="15"/><text x="27" y="20" text-anchor="middle">${X(r.para)}</text></g>
+<g transform="translate(184 358) scale(.86 .74) rotate(34)"><path d="M-33 18h5l2 150h-9zM28 18h5l2 150h-9z" fill="url(#ra)"/><path d="M-6-10-92 30-94 38-6 26ZM6-10 92 30 94 38 6 26Z" fill="var(--av2)"/><path d="M-6-10-92 30-91 32-6-2ZM6-10 92 30 91 32 6-2Z" fill="var(--av1)"/><rect x="-36" y="0" width="11" height="21" rx="5" fill="var(--av3)"/><rect x="25" y="0" width="11" height="21" rx="5" fill="var(--av3)"/><path d="M-4 58-34 76-34 82-3 74ZM4 58 34 76 34 82 3 74Z" fill="var(--av2)"/><path d="M0-72C7-66 10-50 10-30L9 44C8 66 4 80 0 86-4 80-8 66-9 44L-10-30C-10-50-7-66 0-72Z" fill="url(#fu)"/><path d="M-5-58Q0-63 5-58L4-54Q0-57-4-54Z" fill="#22344a"/><path d="M0 40 2.500 52 3 88-3 88-2.500 52Z" fill="#e0593e"/><circle class="luz" cx="-93" cy="35" r="3" fill="#ff5a4d"/><circle class="luz" cx="93" cy="35" r="3" fill="#6cf0a0"/></g></svg></div>`};
 const SELO={ok:'Confirmado',pend:'Falta confirmar',ideia:'Sugestão'};
 const gde=v=>v.g||T.guias?.find(g=>g.ev.includes(v.p))?.id;
 // ---- Lojas: aviso até 30 min antes de abrir ou fechar, na hora de Paris ----
 const paris=()=>{const o={};for(const p of new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()))o[p.type]=p.value;return{d:`${o.year}-${o.month}-${o.day}`,m:+o.hour*60+ +o.minute}};
 const min=s=>+s.slice(0,2)*60+ +s.slice(3);
-function sit(p,dd){const n=paris(),d=dd||n.d,h=p.h[D(d).getDay()];if(!h)return{t:d==n.d?'Fechada hoje':'Fechada neste dia',k:'nao'};const[a,b]=h.split('-');
- if(d!=n.d)return{t:`${a} às ${b}`,k:''};const A=min(a)-n.m,B=min(b)-n.m;
+function sit(p,dd){const n=paris(),d=dd||n.d,h=p.h[D(d).getDay()];if(!h)return{t:d==n.d?'Fechada hoje':'Fechada neste dia',k:'nao'};let[a,b]=h.split('-');
+ if(d!=n.d)return{t:`${a} às ${b}`,k:''};if(p.pausa){const[c,e]=p.pausa.split('-');if(n.m<min(c))b=c;else a=e}const A=min(a)-n.m,B=min(b)-n.m;
  return A>30?{t:'Abre às '+a,k:''}:A>0?{t:`Abre em ${A} min`,k:'ja',v:'Abre',f:A}:B>30?{t:'Aberta até '+b,k:'sim'}:B>0?{t:`Fecha em ${B} min`,k:'ja',v:'Fecha',f:B}:{t:'Já fechou',k:'nao'}}
 const LJ=id=>T.pontos.find(p=>p.id==id),hora=(id,dd='')=>`<span class="hr" data-h="${id}" data-dd="${dd}"></span>`;
 const visto=new Set();
@@ -52,35 +57,65 @@ function pulsa(){if(!T)return;document.querySelectorAll('.hr').forEach(e=>{const
  const L=Object.values(G).sort((a,b)=>a.f-b.f).map(g=>({t:`${g.p.length>1?g.v+'m':g.v} em ${g.f} min: ${g.p.map(p=>p.n).join(', ')}`,k:g.v+g.p.map(p=>p.id)})),q=$('#lojas-ja');
  if(q){q.hidden=!L.length;q.innerHTML=L.map(l=>`<p>${X(l.t)}</p>`).join('')}
  const novo=L.filter(l=>!visto.has(n.d+l.k));novo.forEach(l=>visto.add(n.d+l.k));if(novo.length&&!q)avisa(novo.map(l=>l.t).join('. '))}
-setInterval(pulsa,15000);
+setInterval(()=>{pulsa();if(aba=='dia')pintaFoco()},15000);
+// ---- Destaque: o número que mais importa no dia ----
+let sel=null;
+const HORA=36e5,dias=n=>[[n,n==1?'dia':'dias']],dur=ms=>{const m=Math.max(0,Math.ceil(ms/6e4)),h=Math.floor(m/60);return h?[[h,'h'],[String(m%60).padStart(2,'0'),'m']]:[[m,'min']]};
+const maior=d=>d.ev.find(v=>v.m)||d.ev.find(v=>v.t&&v.h)||d.ev.find(v=>v.h),curto=s=>D(s).toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,'').replace(' de ',' ');
+function rota(d){const R=d.rotas||[],t=Date.now(),h=hoje();if(sel?.d==d.d)return R[sel.i];if(d.d==h){const r=R.find(r=>new Date(r.chega)>t&&(!r.so||new Date(r.sai)<=t));if(r)return r}return R.find(r=>!r.so)}
+function foco(d){const h=hoje(),t=Date.now(),r=rota(d),falta=Math.round((D(d.d)-D(h))/864e5);
+ if(r){const a=+new Date(r.sai),b=+new Date(r.chega);
+  if(t<a)return{r,pg:0,rot:r.trem?'O trem sai em':'Decolagem em',n:a-t>=48*HORA?dias(falta):dur(a-t),sta:`${r.v} · ${curto(d.d)}, ${r.nd.slice(-5)}`,k:r.s||'ok'};
+  if(t<b)return{r,pg:(t-a)/(b-a),rot:r.cid+' em',n:dur(b-t),sta:`Previsto para ${r.np.slice(-5)}, hora local`,k:'ok',p:r.trem?'No trem':'Em voo'};
+  if(d.d<h||sel?.d==d.d)return{r,pg:1,rot:'Chegada em '+r.cid,n:[[r.np.slice(-5),'']],sta:`${r.v} · ${curto(d.d)}`,k:'ok',p:'Concluído'}}
+ if(d.d==h){const a=agora(),v=d.ev.find(v=>v.h>a);if(v)return{rot:'Próximo compromisso em',n:dur((min(v.h)-min(a))*6e4),sta:`${v.h} · ${v.n}`,k:v.s};
+  const q=T.dias[T.dias.indexOf(d)+1],w=q&&maior(q);if(w&&d.ev.some(v=>v.h))return{rot:'Por hoje é só. Amanhã às',n:[[w.h,'']],sta:w.n,k:w.s}}
+ const v=maior(d);if(v)return{rot:curto(d.d)+(falta>1?` · faltam ${falta} dias`:falta==1?' · amanhã':''),n:[[v.h,'']],sta:v.n,k:v.s};
+ return{rot:extenso(d.d).split(',')[0]+(falta>1?` · faltam ${falta} dias`:''),n:[[+d.d.slice(8),D(d.d).toLocaleDateString('pt-BR',{month:'short'}).replace('.','')]],sta:d.n,...(d.ev.some(v=>v.s=='pend')?{k:'pend'}:{k:'ideia',p:'Sem hora marcada'})}}
+const numero=n=>n.map(([a,u])=>`${X(a)}${u?`<small>${X(u)}</small>`:''}`).join(' ');
+function pintaFoco(){const q=$('#foco');if(!q)return;const f=foco(T.dias[dia]);if((f.r?.v||'')!=q.dataset.r)return vDia();q.innerHTML=`<p>${X(f.rot)}</p><div class="maior">${numero(f.n)}</div><p class="sta">${X(f.sta)}</p>`;
+ const p=$('#pil');p.className='vidro pil '+(f.k||'ideia');p.textContent=f.p||SELO[f.k]||SELO.ideia;const b=$('#prog');if(b)b.style.setProperty('--p',f.pg)}
+const IC={cama:'<path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.600"/>',bilhete:'<path d="M3 7h18v4a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4zM14 7v11"/>',alerta:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.500v.1"/>',gente:'<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0M16 4.800a3.500 3.500 0 0 1 0 6.400M18.500 14.500a6.500 6.500 0 0 1 3 5.500"/>',aviao:'<path d="m21 3-7.500 18-3-8-7.500-3z"/>',seta:'<path d="m15 5-7 7 7 7"/>'};
+const ic=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+const linha=(i,n,v,a='')=>a?`<button class="det" ${a}>${ic(i)}<span>${n}</span><b>${X(v)}</b></button>`:`<div class="det">${ic(i)}<span>${n}</span><b>${X(v)}</b></div>`;
 function vDia(){const d=T.dias[dia],h=hoje(),eHoje=d.d===h,a=agora();let atual=-1;if(eHoje)d.ev.forEach((v,i)=>{if(v.h&&v.h<=a)atual=i});
- const falta=Math.round((D(T.inicio)-D(h))/864e5);
- tela.innerHTML=`<header class="topo ${d.l} ${T.fotos?.[d.f]?'com-foto':''}">${foto(d)}<p>${X(extenso(d.d))}${eHoje?' · hoje':''}</p><h1>${X(d.n)}</h1>${falta>0?`<p>${falta==1?'Falta 1 dia':`Faltam ${falta} dias`} para embarcar</p>`:''}${T.fotos?.[d.f]?'':cena(d.l)}</header>
- <div class="fila" id="dias">${T.dias.map((q,i)=>`<button class="disco ${q.l}" data-dia="${i}" aria-current="${i==dia}" aria-label="${X(extenso(q.d))}"><b>${+q.d.slice(8)}</b>${D(q.d).toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','')}</button>`).join('')}</div>
- <div class="corpo ${d.l}">${eHoje?'<div id="lojas-ja" role="status" hidden></div>':''}${d.ev.map((v,i)=>`<article class="ev ${eHoje&&i<atual&&v.h?'passou':''} ${i==atual?'agora':''}"><div class="num">${X(v.h)}</div><div><h3>${X(v.n)}</h3>${v.x?`<p>${X(v.x)}</p>`:''}${v.lj?`<div class="ljs">${v.lj.map(id=>`<button data-pt="${id}"><b>${X(LJ(id).n)}</b>${hora(id,d.d)}</button>`).join('')}</div>`:''}${v.s?`<span class="selo ${v.s}">${SELO[v.s]}</span>`:''}
+ const r=foco(d).r,ce=r&&T.cenas?.[r.c],R=(d.rotas||[]).filter(q=>!q.so||q==r),pd=d.ev.filter(v=>v.s=='pend').length,tk=d.ev.filter(v=>v.t).length,tem=T.fotos?.[d.f];
+ const giro=(i,l,c)=>`<button class="vidro giro ${c}" ${T.dias[i]?`data-dia="${i}"`:'disabled'} aria-label="${l}">${ic('seta')}</button>`;
+ tela.innerHTML=`<header class="heroi ${d.l} ${ce?'ceu':tem?'com-foto':'liso'}" style="--y:${+tem?.y||0}px">${ce?voo(r):tem?foto(d):cena(d.l)}
+ <div class="barra-topo">${giro(dia-1,'Dia anterior','')}<div id="pil" class="vidro pil"></div>${giro(dia+1,'Próximo dia','prox')}</div><div id="foco" data-r="${X(r?.v||'')}"></div>
+ <div class="vidro painel">${r?`<div class="rota"><b>${X(r.de)}</b><b>${X(r.para)}</b><div id="prog" class="${r.trem?'trem':''}"><i></i><svg viewBox="0 0 24 24" aria-hidden="true">${r.trem?'<circle cx="12" cy="12" r="6"/>':'<path d="M22 12c0-1-1-1.700-2.500-1.700H15L9.500 2H7l2.600 8.300H5L3 7.500H1.500L2.700 12l-1.200 4.500H3l2-2.800h4.600L7 22h2.500l5.500-8.300h4.500C21 13.700 22 13 22 12z"/>'}</svg></div><small>${X(r.nd)}</small><small>${X(r.np)}</small></div>
+ ${R.length>1?`<div class="trechos">${R.map(q=>`<button data-rota="${d.rotas.indexOf(q)}" aria-current="${q==r}">${X(q.v)}</button>`).join('')}</div>`:''}${linha('gente','Quem vai',r.q)}`:linha('cama','Noite',d.dorme)}${tk?linha('bilhete','Ingressos',tk==1?'1 para abrir':tk+' para abrir','data-aba="tk"'):''}${r?'':linha('alerta','A confirmar',pd?pd==1?'1 item':pd+' itens':'Nada')}</div></header>
+ <div id="faixa"><div class="fila" id="dias">${T.dias.map((q,i)=>`<button class="disco ${q.l}" data-dia="${i}" aria-current="${i==dia}" aria-label="${X(extenso(q.d))}"><b>${+q.d.slice(8)}</b>${D(q.d).toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','')}</button>`).join('')}</div></div>
+ <div class="corpo ${d.l}"><p class="data">${X(extenso(d.d))}${eHoje?' · hoje':''}</p><h1>${X(d.n)}</h1>${ce&&tem?`<img class="foto-dia" src="${tem.i}" style="object-position:${X(tem.p||'50% 40%')}" alt="">`:''}${eHoje?'<div id="lojas-ja" role="status" hidden></div>':''}${d.ev.map((v,i)=>`<article class="ev ${eHoje&&i<atual&&v.h?'passou':''} ${i==atual?'agora':''}"><div class="num">${X(v.h)}</div><div><h3>${X(v.n)}</h3>${v.x?`<p>${X(v.x)}</p>`:''}${v.lj?`<div class="ljs">${v.lj.map(id=>`<button data-pt="${id}"><b>${X(LJ(id).n)}</b>${hora(id,d.d)}</button>`).join('')}</div>`:''}${v.s?`<span class="selo ${v.s}">${SELO[v.s]}</span>`:''}
  ${v.t||v.p||v.g?`<div class="acoes">${v.t?`<button class="bt forte" data-tk="${v.t}">Abrir ingresso</button>`:''}${v.p?`<button class="bt" data-pt="${v.p}">Ver no mapa</button>`:''}${gde(v)?`<button class="bt" data-guia="${gde(v)}">Guia e mapas</button>`:''}</div>`:''}</div></article>`).join('')}
  <p class="dorme">Noite: <b>${X(d.dorme)}</b></p><label for="nota">Anotações do dia</label><textarea id="nota" placeholder="Nome do motorista, número do quarto, gastos"></textarea></div>`;
  $('#nota').value=loc.get('nota-'+d.d)||'';$('#nota').oninput=e=>loc.set('nota-'+d.d,e.target.value);
- const c=$('.disco[aria-current=true]'),f=$('#dias');f.scrollLeft=c.offsetLeft-f.clientWidth/2+24;if(atual>0)requestAnimationFrame(()=>scrollTo(0,$('.ev.agora').getBoundingClientRect().top+scrollY-110))}
-function vTk(){tela.innerHTML=`<div class="corpo" style="padding-top:calc(24px + var(--top))"><h1 style="font-size:33px;margin-bottom:6px">Ingressos</h1><p style="color:var(--soft);margin-bottom:18px">Abrem sem internet. Toque e deslize para passar de pessoa.</p>${T.ingressos.map(t=>`<button class="tk ${X(t.l||'cidade')}" data-tk="${t.id}"><b>${X(t.n)}</b>${X(t.q)}<small>${X(t.x)}</small></button>`).join('')}</div>`}
+ const c=$('.disco[aria-current=true]'),f=$('#dias');f.scrollLeft=c.offsetLeft-f.clientWidth/2+24;pintaFoco();presa()}
+const presa=()=>{const f=$('#faixa');if(f)f.classList.toggle('presa',scrollY>8&&f.getBoundingClientRect().top<=1)};addEventListener('scroll',presa,{passive:true});
+function vTk(){tela.innerHTML=`<div class="corpo alto"><h1>Ingressos</h1><p class="data">Abrem sem internet. Toque e deslize para passar de pessoa.</p>${T.ingressos.map(t=>`<button class="tk ${X(t.l||'cidade')}" data-tk="${t.id}"><b>${X(t.n)}</b>${X(t.q)}<small>${X(t.x)}</small></button>`).join('')}</div>`}
 const lig=(n,w)=>`<a class="bt" href="${w?'https://wa.me/'+n.replace(/\D/g,''):'tel:'+n}">${w?'WhatsApp':'Ligar'}</a>`;
-function vGuia(){const f=new Set(JSON.parse(loc.get('feito')||'[]')),lin=(a,b,c='')=>`<div class="lin"><div>${X(a)}<small>${X(b)}</small></div>${c}</div>`;
- tela.innerHTML=`<div class="corpo" style="padding-top:calc(24px + var(--top))"><h1 style="font-size:33px">Guia</h1>
+function vGuia(){const lin=(a,b,c='')=>`<div class="lin"><div>${X(a)}<small>${X(b)}</small></div>${c}</div>`;
+ tela.innerHTML=`<div class="corpo alto"><h1>Guia</h1>
  ${T.guias?`<h2>Mapas e guias dos lugares</h2><div class="gs">${T.guias.map(g=>`<button class="tk ${X(g.l)}" data-guia="${g.id}"><b>${X(g.n)}</b><small>${X(g.q)}</small></button>`).join('')}</div>`:''}
  ${T.pontos.some(p=>p.c=='loja')?`<h2>Lojas</h2>${[...new Set(T.pontos.filter(p=>p.c=='loja').map(p=>p.g))].map(g=>`<h3>${X(g)}</h3>${T.pontos.filter(p=>p.c=='loja'&&p.g==g).map(p=>`<div class="lin"><div>${X(p.n)} ${hora(p.id)}<small>${X(p.x)}</small></div><button class="bt" data-pt="${p.id}">Mapa</button></div>`).join('')}`).join('')}<p class="dorme">Situação de agora, na hora de Paris. Horários vistos em 22/dez: conferir antes de ir, principalmente no domingo.</p>`:''}
  <h2>Emergência</h2>${T.emerg.map(([n,t])=>lin(n,t,lig(t))).join('')}<p class="dorme">${X(T.emergObs)}</p>
- <h2>Falta resolver</h2>${T.pend.map(([n,x,u])=>`<label class="pd ${u?'urg':''}"><input type="checkbox" data-pd="${X(n)}" ${f.has(n)?'checked':''}><span><b>${X(n)}</b><small>${X(x)}</small></span></label>`).join('')}
- <h2>Voos</h2>${T.voos.map(v=>`<div class="lin"><div><b>${X(v[1])}</b> · ${X(v[2])}<small>${X(v[0])}</small></div><div style="text-align:right" class="num">${X(v[3])}<br>${X(v[4])}</div></div>`).join('')}<p class="dorme">${X(T.voosObs)}</p>
+ <h2>Voos</h2>${T.voos.map(v=>`<div class="lin"><div><b>${X(v[1])}</b> · ${X(v[2])}<small>${X(v[0])}</small></div><div class="num dir">${X(v[3])}<br>${X(v[4])}</div></div>`).join('')}<p class="dorme">${X(T.voosObs)}</p>
+${T.fidel?` <h2>Programas de fidelidade</h2><div class="fid cab">${T.fidel[0].map(k=>`<span>${X(k)}</span>`).join('')}</div>${T.fidel.slice(1).map(([n,...v])=>`<div class="fid"><b>${X(n)}</b>${v.map(k=>/\d/.test(k)?`<span class="sel">${X(k)}</span>`:`<small>${X(k)}</small>`).join('')}</div>`).join('')}`:''}
  <h2>Hotéis</h2>${T.hoteis.map(([n,q,p,x])=>`<div class="lin"><div><b>${X(n)}</b><small>${X(q)}<br>${X(x)}<br>${X(T.pontos.find(k=>k.id==p)?.x)}</small></div><button class="bt" data-pt="${p}">Mapa</button></div>`).join('')}
  <h2>Contatos</h2>${T.contatos.map(([n,t,w])=>lin(n,t,lig(t,w))).join('')}
  <h2>Na neve</h2>${T.regras.map(([a,b])=>lin(a,b)).join('')}
- <h2>Em francês</h2>${T.frases.map(([a,b,c])=>`<div class="lin"><div><small>${X(a)}</small><b>${X(b)}</b>${c?`<span class="fala">${X(c)}</span>`:''}</div></div>`).join('')}
+ <h2>Em francês</h2>${T.frases.map(([a,b,c,u])=>`<div class="lin"><div><small>${X(a)}</small><b>${X(b)}</b>${c?`<span class="fala">${X(c)}</span>`:''}${u?`<small>${X(u)}</small>`:''}</div></div>`).join('')}
  <h2>Uso sem internet</h2><p id="estado">Conferindo…</p><p class="dorme">Dados de ${X(T.versao)}. Mapas © colaboradores do OpenStreetMap.</p><button class="bt" id="trocar">Atualizar os dados</button></div>`;
  $('#trocar').onclick=()=>$('#arquivo').click();estado()}
+// ---- Pendências ----
+const feito=()=>new Set(JSON.parse(loc.get('feito')||'[]')),abertas=()=>{const f=feito();return T.pend.filter(p=>!f.has(p[0]))};
+function conta2(){const b=$('[data-aba=pend] i');if(b){const n=T?abertas().length:0;b.textContent=n;b.hidden=!n}}
+function vPend(){const f=feito(),A=abertas(),u=A.filter(p=>p[2]),item=([n,x,g])=>`<label class="pd ${g?'urg':''}"><input type="checkbox" data-pd="${X(n)}" ${f.has(n)?'checked':''}><span><b>${X(n)}</b><small>${X(x)}</small></span></label>`,gr=(t,L)=>L.length?`<h2>${t}</h2>${L.map(item).join('')}`:'';
+ tela.innerHTML=`<div class="corpo alto"><h1>Pendências</h1><p class="data rotulo">${A.length==1?'Falta resolver':'Faltam resolver'}</p><div class="maior">${A.length}<small>${A.length==1?'item':'itens'}</small></div><p class="data">${u.length?u.length==1?'1 é urgente':u.length+' são urgentes':A.length?'Nenhum urgente':'Tudo resolvido'}</p>${gr('Urgentes',u)}${gr('Depois',A.filter(p=>!p[2]))}${gr('Resolvidas',T.pend.filter(p=>f.has(p[0])))}</div>`}
 async function estado(){const n=await conta('mapa'),c='caches'in window?(await caches.keys()).some(k=>k.startsWith('viagem-')):false,sw=!!navigator.serviceWorker?.controller,p=await navigator.storage?.persisted?.().catch(()=>false);const e=$('#estado');if(!e)return;
  const bom=c&&sw&&n>=T.blocos;e.dataset.ok=bom;e.textContent=bom?`Tudo guardado no celular: roteiro, ${T.ingressos.length} documentos e ${n} blocos de mapa.${p?'':' Abra o app de vez em quando até a viagem, para o celular não limpar os dados.'}`:'Ainda não está pronto. Feche e abra o app uma vez com internet.'}
 function vVazio(){$('#abas').hidden=true;const inst=matchMedia('(display-mode:standalone)').matches||navigator.standalone;
- tela.innerHTML=`<header class="topo neve"><h1>Viagem</h1><p>Roteiro, ingressos e mapas sem internet.</p>${cena('neve')}</header><div class="corpo">${inst?'<p>Escolha o arquivo viagem.dat, que está em Arquivos. Ele fica só neste celular.</p>':'<h2>Primeiro, coloque na tela de início</h2><ol><li>Toque em Compartilhar no Safari.</li><li>Escolha “Adicionar à Tela de Início”.</li><li>Abra o app pelo ícone novo e carregue o arquivo por lá.</li></ol><p>O arquivo carregado aqui no navegador não passa para o ícone.</p>'}<div class="acoes"><button class="bt ${inst?'forte':''} neve" id="carregar">Carregar o arquivo</button></div></div>`;$('#carregar').onclick=()=>$('#arquivo').click()}
+ tela.innerHTML=`<header class="topo neve"><h1>Viagem</h1><p>Roteiro, ingressos e mapas sem internet.</p>${cena('neve')}</header><div class="corpo neve">${inst?'<p>Escolha o arquivo viagem.dat, que está em Arquivos. Ele fica só neste celular.</p>':'<h2>Primeiro, coloque na tela de início</h2><ol><li>Toque em Compartilhar no Safari.</li><li>Escolha “Adicionar à Tela de Início”.</li><li>Abra o app pelo ícone novo e carregue o arquivo por lá.</li></ol><p>O arquivo carregado aqui no navegador não passa para o ícone.</p>'}<div class="acoes"><button class="bt ${inst?'forte':''} neve" id="carregar">Carregar o arquivo</button></div></div>`;$('#carregar').onclick=()=>$('#arquivo').click()}
 // ---- Visor de ingressos ----
 let trava=null;async function abreTk(id){const t=T.ingressos.find(k=>k.id==id),v=$('#visor');v.className='';
  v.innerHTML=`<header><b>${X(t.n)}</b><br>${X(t.q)}<button class="x" aria-label="Fechar">×</button></header><div class="trilho">${t.pg.map(p=>`<div>${p.q?`<h2>${X(p.n)}</h2><img class="q" src="${p.q}" alt="Código de ${X(p.n)}">`:''}<img class="f" src="${p.f}" alt="Página completa, ${X(p.n)}"></div>`).join('')}</div><div class="pes">${t.pg.map((p,i)=>`<button data-i="${i}" aria-current="${!i}">${X(p.n)}</button>`).join('')}</div>`;
@@ -131,11 +166,11 @@ async function vMapa(id){$('#lugares').innerHTML=LUG().map((l,i)=>`<button data-
 const fechaMapa=()=>{$('#mapa-tela').hidden=true;$('#ficha').hidden=true};
 $('#lugares').onclick=e=>{const l=LUG()[e.target.dataset.l];if(l&&mapa){$('#ficha').hidden=true;mapa.jumpTo({center:l[1],zoom:l[2]})}};
 // ---- Navegação ----
-const ABA=[['dia','Roteiro','<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 2v5M16 2v5"/>'],['mapa','Mapa','<path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>'],['tk','Ingressos','<path d="M3 7h18v4a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4zM14 7v11"/>'],['guia','Guia','<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.1"/>']];
-$('#abas').innerHTML=ABA.map(([i,n,s])=>`<button data-aba="${i}"><svg viewBox="0 0 24 24" aria-hidden="true">${s}</svg>${n}</button>`).join('');
-function mostra(a,id){aba=a;document.querySelectorAll('#abas button').forEach(b=>b.setAttribute('aria-current',b.dataset.aba==a));if(a!='mapa')fechaMapa();({dia:vDia,mapa:()=>vMapa(id),tk:vTk,guia:vGuia})[a]();pulsa();scrollTo(0,0)}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-aba],[data-dia],[data-tk],[data-pt],[data-guia],[data-lupa]');if(!b)return;const d=b.dataset;if(d.aba)mostra(d.aba);else if(d.dia){dia=+d.dia;mostra('dia')}else if(d.tk)abreTk(d.tk);else if(d.guia)abreGuia(d.guia);else if(d.lupa)abreLupa(d.lupa,d.n);else mostra('mapa',d.pt)});
-document.addEventListener('change',e=>{const k=e.target.dataset.pd;if(!k)return;const f=new Set(JSON.parse(loc.get('feito')||'[]'));e.target.checked?f.add(k):f.delete(k);loc.set('feito',JSON.stringify([...f]))});
+const ABA=[['dia','Roteiro','<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 2v5M16 2v5"/>'],['mapa','Mapa','<path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>'],['tk','Ingressos','<path d="M3 7h18v4a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4zM14 7v11"/>'],['guia','Guia','<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.1"/>'],['pend','Pendências','<path d="M9 5h11M9 12h11M9 19h11M3.500 5l1 1 2-2.200M3.500 12l1 1 2-2.200M3.500 19l1 1 2-2.200"/>']];
+$('#abas').innerHTML=ABA.map(([i,n,s])=>`<button data-aba="${i}"><svg viewBox="0 0 24 24" aria-hidden="true">${s}</svg>${n}${i=='pend'?'<i hidden></i>':''}</button>`).join('');
+function mostra(a,id){aba=a;document.querySelectorAll('#abas button').forEach(b=>b.setAttribute('aria-current',b.dataset.aba==a));if(a!='mapa')fechaMapa();({dia:vDia,mapa:()=>vMapa(id),tk:vTk,guia:vGuia,pend:vPend})[a]();conta2();pulsa();scrollTo(0,0)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-aba],[data-dia],[data-tk],[data-pt],[data-guia],[data-lupa],[data-rota]');if(!b)return;const d=b.dataset;if(d.aba)mostra(d.aba);else if(d.rota){sel={d:T.dias[dia].d,i:+d.rota};vDia()}else if(d.dia){dia=+d.dia;sel=null;mostra('dia')}else if(d.tk)abreTk(d.tk);else if(d.guia)abreGuia(d.guia);else if(d.lupa)abreLupa(d.lupa,d.n);else mostra('mapa',d.pt)});
+document.addEventListener('change',e=>{const k=e.target.dataset.pd;if(!k)return;const f=new Set(JSON.parse(loc.get('feito')||'[]'));e.target.checked?f.add(k):f.delete(k);loc.set('feito',JSON.stringify([...f]));conta2();if(aba=='pend'){const y=scrollY;vPend();scrollTo(0,y)}});
 function hojeIdx(){const h=hoje(),i=T.dias.findIndex(d=>d.d===h);return i<0?0:i}
 function inicio(){if(!T)return vVazio();$('#abas').hidden=false;dia=hojeIdx();mostra('dia')}
 let ult=hoje();document.addEventListener('visibilitychange',()=>{if(document.hidden||!T)return;pulsa();if(ult!==hoje()){ult=hoje();dia=hojeIdx()}if(aba=='dia'&&$('#visor').hidden&&document.activeElement?.id!='nota')mostra('dia')});
